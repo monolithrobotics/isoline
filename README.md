@@ -125,6 +125,8 @@ and we would not be offended.
 | `Tooltip`       | ✅                    |
 | `DataTable`     | ✅ sort, select, page |
 | `Splitter`      | ✅                    |
+| `Tabs`          | ✅                    |
+| `Menu`          | ✅ flat, no submenus  |
 
 ### Planned
 
@@ -134,18 +136,16 @@ any of these belongs in a library rather than in your own markup.
 | Component                   | What it is for                                                      |
 | --------------------------- | ------------------------------------------------------------------- |
 | `Popover`                   | Anchored, non-modal, dismissible — a tooltip that can hold controls |
-| `Menu`                      | Roving focus, submenus, typeahead, checkbox and radio items         |
+| `Menu` submenus             | Nested menus, checkbox and radio items on top of the flat `Menu`    |
 | `ContextMenu`               | The same menu, opened by right-click at the pointer                 |
 | `CommandMenu`               | Searchable palette over the same list behaviour                     |
 | `Toast`                     | A live region, a queue and timers that pause on hover               |
-| `Tabs`                      | Roving tab stop over the tabs, panels wired by `aria-controls`      |
 | `Accordion`                 | Disclosure with single or multiple open, and keyboard between heads |
 | `Combobox`                  | `Select` with a text input over it, including async suggestions     |
 | `Listbox`                   | The list without the popup, for a panel or a sidebar                |
 | `Tree`                      | Expand, collapse, typeahead over a hierarchy                        |
 | `Paginator`                 | Page arithmetic, ellipsis ranges, and the keyboard over them        |
 | `VirtualScroller`           | Windowed rendering, reusable by long `Select` and `Tree` lists      |
-| `Splitter`                  | Draggable panes with keyboard resize and min/max                    |
 | `FileUpload`                | Drag-drop target, type and size validation, per-file progress       |
 | `TagsInput`                 | Tokens with backspace editing and paste splitting                   |
 | `OtpInput`                  | Focus that walks between boxes, and paste across all of them        |
