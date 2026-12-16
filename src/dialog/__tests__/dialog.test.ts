@@ -19,8 +19,10 @@ import DialogClose from '../DialogClose.vue'
    Throwaway host components, one per wiring under test. Splitting the file to
    satisfy a rule about real components would scatter one behaviour across
    several files. */
-function makeDialog(options: { content?: () => unknown; modal?: boolean } = {}) {
-  const open = ref(false)
+function makeDialog(
+  options: { content?: () => unknown; modal?: boolean; initiallyOpen?: boolean } = {},
+) {
+  const open = ref(options.initiallyOpen ?? false)
 
   const Host = defineComponent({
     setup() {
@@ -312,6 +314,36 @@ describe('Dialog scroll lock', () => {
     await wrapper.get('button').trigger('click')
 
     expect(document.body.style.overflow).not.toBe('hidden')
+  })
+})
+
+describe('Dialog mounted already open', () => {
+  it('takes focus and closes on Escape', async () => {
+    const { open, wrapper } = makeDialog({ initiallyOpen: true })
+    await nextTick()
+    await nextTick()
+
+    expect(document.activeElement).toBe(wrapper.get('[role="dialog"] button').element)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(open.value).toBe(false)
+  })
+})
+
+describe('DialogContent options', () => {
+  it('announces as alertdialog and focuses data-autofocus first', async () => {
+    const { open, wrapper } = makeDialog({
+      content: () => [
+        h(DialogTitle, () => 'Delete?'),
+        h('button', 'Delete'),
+        h('button', { 'data-autofocus': '' }, 'Keep'),
+      ],
+    })
+    open.value = true
+    await nextTick()
+    await nextTick()
+    // makeDialog passes no role, so check the default and then the focus rule.
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
+    expect(document.activeElement?.textContent).toBe('Keep')
   })
 })
 

@@ -7,7 +7,7 @@
  * screen readers and still tab-stopped unless every part of it is hidden by
  * hand, and getting that wrong is invisible to a sighted author.
  */
-import { computed, nextTick, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
 import { injectDialogContext } from './context'
 import { getFocusable } from '../shared/focus'
 import { lockScroll, unlockScroll } from '../shared/scrollLock'
@@ -17,8 +17,14 @@ const props = withDefaults(
   defineProps<{
     /** Whether Escape closes the dialog. */
     closeOnEscape?: boolean
+    /**
+     * `alertdialog` for a dialog that interrupts to ask something — a
+     * confirmation, an unsaved-changes prompt — so screen readers announce it
+     * as urgent rather than as one more panel.
+     */
+    role?: 'dialog' | 'alertdialog'
   }>(),
-  { closeOnEscape: true },
+  { closeOnEscape: true, role: 'dialog' },
 )
 
 const attrs = useAttrs()
@@ -94,11 +100,18 @@ async function activate() {
   await nextTick()
   if (!el.value) return
 
-  const focusable = getFocusable(el.value)
-  // The panel itself is the fallback, which is why it carries `tabindex="-1"`:
-  // a dialog with nothing focusable inside still has to receive focus, or the
-  // screen reader keeps reading the page behind it.
-  ;(focusable[0] ?? el.value).focus()
+  // An element marked `data-autofocus` wins over document order: a destructive
+  // confirmation should open on "Cancel" even when "Delete" comes first.
+  const preferred = el.value.querySelector<HTMLElement>('[data-autofocus]')
+  if (preferred) {
+    preferred.focus()
+  } else {
+    const focusable = getFocusable(el.value)
+    // The panel itself is the fallback, which is why it carries `tabindex="-1"`:
+    // a dialog with nothing focusable inside still has to receive focus, or the
+    // screen reader keeps reading the page behind it.
+    ;(focusable[0] ?? el.value).focus()
+  }
 
   if (!hasTitle.value && !attrs['aria-label'] && !attrs['aria-labelledby']) {
     console.warn(
@@ -124,17 +137,24 @@ function deactivate(panel: HTMLElement | null) {
 
 // `flush: 'post'` so the element exists to focus by the time this runs, and
 // the closing pass still sees it before Vue detaches it.
-watch(
-  open,
-  (isOpen, _was, onCleanup) => {
-    if (!isOpen) return
-    const panel = el.value
-    void activate()
-    onCleanup(() => deactivate(panel))
-  },
-  { immediate: true, flush: 'post' },
-)
+//
+// Not `immediate`: an immediate first run happens during setup, before the
+// element exists, so a dialog mounted already open would never take focus,
+// trap Tab or hear Escape. `onMounted` covers that case instead.
+let activePanel: HTMLElement | null = null
 
+function onOpenChange(isOpen: boolean) {
+  if (isOpen) {
+    activePanel = el.value
+    void activate()
+  } else {
+    deactivate(activePanel)
+    activePanel = null
+  }
+}
+
+watch(open, onOpenChange, { flush: 'post' })
+onMounted(() => open.value && onOpenChange(true))
 onBeforeUnmount(() => deactivate(el.value))
 
 const labelledBy = computed(() => (hasTitle.value ? titleId : undefined))
@@ -146,7 +166,7 @@ const describedBy = computed(() => (hasDescription.value ? descriptionId : undef
     v-if="open"
     :id="contentId"
     ref="el"
-    role="dialog"
+    :role="role"
     tabindex="-1"
     :aria-modal="modal ? 'true' : undefined"
     :aria-labelledby="labelledBy"
