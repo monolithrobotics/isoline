@@ -19,4 +19,7 @@ export interface ListboxPopupContext {
 }
 
 export const [provideListboxPopupContext, injectListboxPopupContext] =
-  createContext<ListboxPopupContext>('Listbox', 'SelectRoot or MultiSelectRoot')
+  createContext<ListboxPopupContext>(
+    'Listbox',
+    'SelectRoot, MultiSelectRoot or ComboboxRoot',
+  )
