@@ -127,6 +127,8 @@ and we would not be offended.
 | `Splitter`      | ✅                    |
 | `Tabs`          | ✅                    |
 | `Menu`          | ✅ flat, no submenus  |
+| `Confirm`       | ✅ promise-based      |
+| `Combobox`      | ✅ you filter         |
 
 ### Planned
 
@@ -141,7 +143,6 @@ any of these belongs in a library rather than in your own markup.
 | `CommandMenu`               | Searchable palette over the same list behaviour                     |
 | `Toast`                     | A live region, a queue and timers that pause on hover               |
 | `Accordion`                 | Disclosure with single or multiple open, and keyboard between heads |
-| `Combobox`                  | `Select` with a text input over it, including async suggestions     |
 | `Listbox`                   | The list without the popup, for a panel or a sidebar                |
 | `Tree`                      | Expand, collapse, typeahead over a hierarchy                        |
 | `Paginator`                 | Page arithmetic, ellipsis ranges, and the keyboard over them        |
