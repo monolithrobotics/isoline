@@ -212,19 +212,21 @@ Vue is a peer dependency and is never bundled — two Vue runtimes in one app br
 
 ## Releasing
 
-Published to npm as [`@monolithrobotics/isoline`](https://www.npmjs.com/package/@monolithrobotics/isoline)
-by [`.github/workflows/release.yml`](.github/workflows/release.yml), which fires
-on a `v*` tag and nothing else. There is no publish token in this repo — the
-workflow authenticates to npm through GitHub OIDC (trusted publishing) and
-attaches a provenance attestation.
+Merging is releasing. When a merge to `main` carries a version npm does not have yet,
+[`.github/workflows/release.yml`](.github/workflows/release.yml) publishes it as
+[`@monolithrobotics/isoline`](https://www.npmjs.com/package/@monolithrobotics/isoline)
+and tags the commit. A merge that leaves the version alone publishes nothing.
+
+So a release is a version bump in a pull request:
 
 ```bash
-npm version minor          # or patch — pre-1.0, breaking changes go in minor
-git push --follow-tags
+npm version minor --no-git-tag-version   # or patch — pre-1.0, breaking changes go in minor
 ```
 
-The workflow re-runs lint, format, typecheck, test and build before publishing,
-and refuses a tag whose version disagrees with `package.json`.
+Do not push `v*` tags by hand; the workflow makes them. It re-runs lint, format,
+typecheck, test and build before publishing. There is no publish token in this repo —
+the workflow authenticates to npm through GitHub OIDC (trusted publishing) and attaches
+a provenance attestation.
 
 **Pre-1.0 versioning.** The API moves before 1.0, so a minor bump may break you.
 Consumers should pin an exact version (`"0.5.0"`, not `"^0.5.0"`) and upgrade
@@ -232,9 +234,9 @@ deliberately.
 
 Trusted publishing is configured against this repository and `release.yml`, and the
 package requires two-factor authentication with bypass tokens disallowed — so a leaked
-token cannot publish, and a release that did not come from a tag on this repo cannot
+token cannot publish, and a release that did not come from this workflow cannot
 exist. `0.1.0` was published by hand to bootstrap that, and carries no provenance
-attestation; every release since goes through the tag.
+attestation; every release since goes through the workflow.
 
 ## Licence
 
