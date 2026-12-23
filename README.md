@@ -213,7 +213,8 @@ Vue is a peer dependency and is never bundled — two Vue runtimes in one app br
 
 ## Releasing
 
-Merging is releasing. When a merge to `main` carries a version npm does not have yet,
+Merging is releasing. Every merge to `main` runs CI. If CI passes and the version is
+not on npm yet,
 [`.github/workflows/release.yml`](.github/workflows/release.yml) publishes it as
 [`@monolithrobotics/isoline`](https://www.npmjs.com/package/@monolithrobotics/isoline)
 and tags the commit. A merge that leaves the version alone publishes nothing.
@@ -224,10 +225,9 @@ So a release is a version bump in a pull request:
 npm version minor --no-git-tag-version   # or patch — pre-1.0, breaking changes go in minor
 ```
 
-Do not push `v*` tags by hand; the workflow makes them. It re-runs lint, format,
-typecheck, test and build before publishing. There is no publish token in this repo —
-the workflow authenticates to npm through GitHub OIDC (trusted publishing) and attaches
-a provenance attestation.
+Do not push `v*` tags by hand; the workflow makes them. There is no publish
+token in this repo — the workflow authenticates to npm through GitHub OIDC (trusted
+publishing) and attaches a provenance attestation.
 
 **Pre-1.0 versioning.** The API moves before 1.0, so a minor bump may break you.
 Consumers should pin an exact version (`"0.5.0"`, not `"^0.5.0"`) and upgrade

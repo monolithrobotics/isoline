@@ -1,8 +1,9 @@
 name: Release
 
-# Merging is releasing. A merge to main whose package.json carries a version
-# npm does not have yet publishes it and tags the commit; any other merge does
-# nothing. There is no "publish" button and no publishing from a laptop.
+# Merging is releasing. Every merge to main runs CI. If CI passes and
+# package.json carries a version npm does not have yet, that version is
+# published and the commit tagged; otherwise it ends there. There is no
+# "publish" button and no publishing from a laptop.
 #
 # Keep this file's name: npm trusts `release.yml` in this repository by name.
 on:
@@ -18,7 +19,11 @@ permissions:
   contents: read
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   version:
+    needs: ci
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.check.outputs.version }}
@@ -69,11 +74,7 @@ jobs:
 
       - run: npm ci
 
-      # Same gates as CI, on the merge result rather than on the branch.
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm run typecheck
-      - run: npm run test
+      # The `ci` job has already checked this very commit.
       - run: npm run build
 
       # `--provenance` attaches a signed attestation tying the tarball to
