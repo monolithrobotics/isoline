@@ -125,6 +125,8 @@ and we would not be offended.
 | `Tooltip`       | ✅                    |
 | `DataTable`     | ✅ sort, select, page |
 | `Splitter`      | ✅                    |
+| `Tabs`          | ✅                    |
+| `Menu`          | ✅ flat, no submenus  |
 | `Confirm`       | ✅ promise-based      |
 | `Combobox`      | ✅ you filter         |
 
@@ -136,11 +138,10 @@ any of these belongs in a library rather than in your own markup.
 | Component                   | What it is for                                                      |
 | --------------------------- | ------------------------------------------------------------------- |
 | `Popover`                   | Anchored, non-modal, dismissible — a tooltip that can hold controls |
-| `Menu`                      | Roving focus, submenus, typeahead, checkbox and radio items         |
+| `Menu` submenus             | Nested menus, checkbox and radio items on top of the flat `Menu`    |
 | `ContextMenu`               | The same menu, opened by right-click at the pointer                 |
 | `CommandMenu`               | Searchable palette over the same list behaviour                     |
 | `Toast`                     | A live region, a queue and timers that pause on hover               |
-| `Tabs`                      | Roving tab stop over the tabs, panels wired by `aria-controls`      |
 | `Accordion`                 | Disclosure with single or multiple open, and keyboard between heads |
 | `Listbox`                   | The list without the popup, for a panel or a sidebar                |
 | `Tree`                      | Expand, collapse, typeahead over a hierarchy                        |
