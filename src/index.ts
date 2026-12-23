@@ -111,6 +111,18 @@ export { default as ComboboxItem } from './combobox/ComboboxItem.vue'
 export { default as ComboboxEmpty } from './combobox/ComboboxEmpty.vue'
 export type { ComboboxContext } from './combobox/context'
 
+export { default as CollapsibleRoot } from './collapsible/CollapsibleRoot.vue'
+export { default as CollapsibleTrigger } from './collapsible/CollapsibleTrigger.vue'
+export { default as CollapsibleContent } from './collapsible/CollapsibleContent.vue'
+export type { CollapsibleContext } from './collapsible/context'
+
+export { default as PopoverRoot } from './popover/PopoverRoot.vue'
+export { default as PopoverTrigger } from './popover/PopoverTrigger.vue'
+export { default as PopoverPortal } from './portal/Portal.vue'
+export { default as PopoverContent } from './popover/PopoverContent.vue'
+export { default as PopoverClose } from './popover/PopoverClose.vue'
+export type { PopoverContext } from './popover/context'
+
 export { createContext } from './shared/createContext'
 export type { ListboxItem } from './shared/listbox'
 export type { ListboxPopupContext } from './shared/popup'
