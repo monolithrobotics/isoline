@@ -10,6 +10,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
 import { injectDialogContext } from './context'
 import { getFocusable } from '../shared/focus'
+import { pushLayer } from '../shared/layers'
 import { lockScroll, unlockScroll } from '../shared/scrollLock'
 import { isTopmostDialog, pushDialog, removeDialog } from './stack'
 
@@ -43,6 +44,9 @@ const el = ref<HTMLElement | null>(null)
 
 function onKeydown(event: KeyboardEvent) {
   if (!el.value || !isTopmostDialog(el.value)) return
+  // Something inside already used this key: Escape that closed an open list
+  // must not also close the dialog the list is in.
+  if (event.defaultPrevented) return
 
   if (event.key === 'Escape' && props.closeOnEscape) {
     event.preventDefault()
@@ -75,6 +79,7 @@ function onKeydown(event: KeyboardEvent) {
 
 let previouslyFocused: HTMLElement | null = null
 let listening = false
+let removeLayer: (() => void) | null = null
 
 /**
  * Everything the panel does to the rest of the page while it is up.
@@ -93,6 +98,7 @@ async function activate() {
   previouslyFocused = document.activeElement as HTMLElement | null
 
   pushDialog(el.value)
+  removeLayer = pushLayer(el.value, { modal: modal.value })
   if (modal.value) lockScroll()
   document.addEventListener('keydown', onKeydown)
   listening = true
@@ -127,6 +133,8 @@ function deactivate(panel: HTMLElement | null) {
 
   document.removeEventListener('keydown', onKeydown)
   if (panel) removeDialog(panel)
+  removeLayer?.()
+  removeLayer = null
   if (modal.value) unlockScroll()
 
   // `isConnected` because the trigger may have been removed by the same change

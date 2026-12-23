@@ -8,9 +8,9 @@
  * Escape closes and returns focus to the trigger. Tab closes too, and focus
  * moves on from the trigger as if the menu had never opened.
  */
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { ref } from 'vue'
 import { injectMenuContext } from './context'
-import { anchorBelow } from '../shared/anchor'
+import { useAnchoredPopup } from '../shared/anchoredPopup'
 
 const props = withDefaults(
   defineProps<{
@@ -23,44 +23,13 @@ const props = withDefaults(
 const menu = injectMenuContext()
 
 const el = ref<HTMLElement | null>(null)
-const side = ref<'top' | 'bottom'>('bottom')
-const style = ref<Record<string, string>>({})
-
-function reposition() {
-  if (!el.value || !menu.triggerEl.value) return
-  const placed = anchorBelow(menu.triggerEl.value, el.value, { offset: props.sideOffset })
-  side.value = placed.side
-  style.value = { position: 'fixed', top: `${placed.top}px`, left: `${placed.left}px` }
-}
-
-function onPointerdown(event: PointerEvent) {
-  const target = event.target as Node | null
-  if (el.value?.contains(target ?? null)) return
-  // The trigger toggles on its own click; closing here too would reopen it.
-  if (menu.triggerEl.value?.contains(target ?? null)) return
-  menu.close()
-}
-
-function teardown() {
-  document.removeEventListener('pointerdown', onPointerdown)
-  window.removeEventListener('scroll', reposition, true)
-  window.removeEventListener('resize', reposition)
-}
-
-watch(
-  menu.open,
-  (isOpen, _was, onCleanup) => {
-    if (!isOpen) return
-    reposition()
-    document.addEventListener('pointerdown', onPointerdown)
-    window.addEventListener('scroll', reposition, true)
-    window.addEventListener('resize', reposition)
-    onCleanup(teardown)
-  },
-  { immediate: true, flush: 'post' },
-)
-
-onBeforeUnmount(teardown)
+const { side, style } = useAnchoredPopup({
+  open: menu.open,
+  el,
+  anchorEl: menu.triggerEl,
+  offset: () => props.sideOffset,
+  onPressOutside: () => menu.close(),
+})
 
 function onKeydown(event: KeyboardEvent) {
   switch (event.key) {
