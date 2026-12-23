@@ -44,12 +44,6 @@ onBeforeUnmount(() => {
   if (highlighted.value) combobox.highlight(undefined)
 })
 
-function onPointerdown(event: PointerEvent) {
-  // Keeps focus in the input. Without this the press would blur it before the
-  // pick lands, and a field that validates on blur would see the old text.
-  event.preventDefault()
-}
-
 function onPointerup() {
   if (!props.disabled) combobox.select(props.value)
 }
@@ -70,7 +64,6 @@ function onPointermove() {
     :data-state="selected ? 'checked' : 'unchecked'"
     :data-highlighted="highlighted ? '' : undefined"
     :data-disabled="disabled ? '' : undefined"
-    @pointerdown="onPointerdown"
     @pointerup="onPointerup"
     @pointermove="onPointermove"
   >

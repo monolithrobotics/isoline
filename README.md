@@ -129,6 +129,8 @@ and we would not be offended.
 | `Menu`          | ✅ flat, no submenus  |
 | `Confirm`       | ✅ promise-based      |
 | `Combobox`      | ✅ you filter         |
+| `Popover`       | ✅                    |
+| `Collapsible`   | ✅                    |
 
 ### Planned
 
@@ -137,7 +139,6 @@ any of these belongs in a library rather than in your own markup.
 
 | Component                   | What it is for                                                      |
 | --------------------------- | ------------------------------------------------------------------- |
-| `Popover`                   | Anchored, non-modal, dismissible — a tooltip that can hold controls |
 | `Menu` submenus             | Nested menus, checkbox and radio items on top of the flat `Menu`    |
 | `ContextMenu`               | The same menu, opened by right-click at the pointer                 |
 | `CommandMenu`               | Searchable palette over the same list behaviour                     |

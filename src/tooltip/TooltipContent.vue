@@ -8,7 +8,7 @@
  */
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { injectTooltipContext } from './context'
-import { anchorBelow } from '../shared/anchor'
+import { useAnchoredPopup } from '../shared/anchoredPopup'
 
 const props = withDefaults(
   defineProps<{
@@ -21,15 +21,12 @@ const props = withDefaults(
 const { open, contentId, triggerEl, close } = injectTooltipContext()
 
 const el = ref<HTMLElement | null>(null)
-const side = ref<'top' | 'bottom'>('bottom')
-const style = ref<Record<string, string>>({})
-
-function reposition() {
-  if (!el.value || !triggerEl.value) return
-  const placed = anchorBelow(triggerEl.value, el.value, { offset: props.sideOffset })
-  side.value = placed.side
-  style.value = { position: 'fixed', top: `${placed.top}px`, left: `${placed.left}px` }
-}
+const { side, style } = useAnchoredPopup({
+  open,
+  el,
+  anchorEl: triggerEl,
+  offset: () => props.sideOffset,
+})
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') close()
@@ -37,23 +34,16 @@ function onKeydown(event: KeyboardEvent) {
 
 function teardown() {
   document.removeEventListener('keydown', onKeydown)
-  // `capture` for scroll: scrolling happens on whichever ancestor overflows,
-  // and those events do not bubble to the document.
-  window.removeEventListener('scroll', reposition, true)
-  window.removeEventListener('resize', reposition)
 }
 
 watch(
   open,
   (isOpen, _was, onCleanup) => {
     if (!isOpen) return
-    reposition()
     document.addEventListener('keydown', onKeydown)
-    window.addEventListener('scroll', reposition, true)
-    window.addEventListener('resize', reposition)
     onCleanup(teardown)
   },
-  { immediate: true, flush: 'post' },
+  { immediate: true },
 )
 
 onBeforeUnmount(teardown)
