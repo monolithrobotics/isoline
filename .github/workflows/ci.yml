@@ -1,9 +1,10 @@
 name: CI
 
+# Pull requests run this directly. On main, release.yml calls it and publishes
+# only if it passes, so the checks live in one place.
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 jobs:
   verify:
