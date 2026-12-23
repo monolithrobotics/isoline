@@ -1,13 +1,53 @@
 name: Release
 
-# Tag-driven. `git tag v0.1.0 && git push --tags` is the whole ritual —
-# there is no "publish" button and no publishing from a laptop.
+# Merging is releasing. A merge to main whose package.json carries a version
+# npm does not have yet publishes it and tags the commit; any other merge does
+# nothing. There is no "publish" button and no publishing from a laptop.
+#
+# Keep this file's name: npm trusts `release.yml` in this repository by name.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+
+# One release at a time, and never cut one off halfway through.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is this version on npm yet?
+        id: check
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          status=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' \
+            "https://registry.npmjs.org/${name/\//%2f}/$version")
+
+          # Anything but a clear yes or no stops here. Reading an npm outage
+          # as "not published" would start a release nobody asked for.
+          case "$status" in
+            200) publish=false ;;
+            404) publish=true ;;
+            *) echo "::error::npm answered $status for $name@$version"; exit 1 ;;
+          esac
+
+          echo "$name@$version: publish=$publish"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
   publish:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -29,17 +69,7 @@ jobs:
 
       - run: npm ci
 
-      # The tag is the version. A tag that disagrees with package.json
-      # would publish something nobody asked for — fail loudly instead.
-      - name: Tag matches package.json
-        run: |
-          tag="${GITHUB_REF_NAME#v}"
-          pkg=$(node -p "require('./package.json').version")
-          [ "$tag" = "$pkg" ] || {
-            echo "tag v$tag != package.json $pkg"; exit 1;
-          }
-
-      # Same gates as CI. A tag must not be able to ship what a PR could not.
+      # Same gates as CI, on the merge result rather than on the branch.
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
@@ -50,3 +80,20 @@ jobs:
       # this commit and this workflow. Free, and it is what makes a public
       # package auditable by the consumer.
       - run: npm publish --provenance --access public
+
+  # Its own job, so the token that can write to the repository is never in
+  # reach of the install and build scripts above. After publishing, so a tag
+  # always means the version is out. If only this fails, re-run failed jobs.
+  tag:
+    needs: [version, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the published commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.version.outputs.version }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
